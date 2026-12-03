@@ -90,6 +90,79 @@ export interface StatSearchRequest {
   criteria: StatEventCriterion[]
 }
 
+export function getStatSearchTitle(request: StatSearchRequest, subjectName: string): string | null {
+  const kindCriterion = request.criteria.find(
+    (criterion): criterion is Extract<StatEventCriterion, { field: 'kind' }> =>
+      criterion.field === 'kind',
+  )
+  if (!kindCriterion) return null
+
+  let statistic: string
+  switch (kindCriterion.value) {
+    case 'player-occurrence':
+      statistic = 'Player occurrences'
+      break
+    case 'pass-attempt': {
+      const outcomeCriterion = request.criteria.find(
+        (criterion): criterion is Extract<StatEventCriterion, { field: 'outcome' }> =>
+          criterion.field === 'outcome',
+      )
+      const isLong = request.criteria.some(
+        (criterion) => criterion.field === 'isLong' && criterion.value,
+      )
+      if (outcomeCriterion?.value === 'completed') {
+        statistic = isLong ? 'Successful long passes' : 'Successful passes'
+      } else if (outcomeCriterion?.value === 'failed') {
+        statistic = isLong ? 'Failed long passes' : 'Failed passes'
+      } else if (outcomeCriterion?.value === 'unresolved') {
+        statistic = isLong ? 'Unresolved long passes' : 'Unresolved passes'
+      } else {
+        statistic = isLong ? 'Long pass attempts' : 'Pass attempts'
+      }
+      break
+    }
+    case 'score-assist': {
+      const levelCriterion = request.criteria.find(
+        (criterion): criterion is Extract<StatEventCriterion, { field: 'level' }> =>
+          criterion.field === 'level',
+      )
+      if (levelCriterion?.value === 0) {
+        statistic = 'Direct score-leading passes'
+      } else if (levelCriterion?.value === 1) {
+        statistic = 'Score-leading passes one pass earlier'
+      } else if (levelCriterion?.value === 2) {
+        statistic = 'Score-leading passes two passes earlier'
+      } else {
+        statistic = 'Score-leading passes'
+      }
+      break
+    }
+    case 'score':
+      statistic = 'Points scored'
+      break
+    case 'defense':
+      statistic = 'Total defenses'
+      break
+    case 'block':
+      statistic = 'Blocks'
+      break
+    case 'intercept':
+      statistic = 'Interceptions'
+      break
+    case 'drop':
+      statistic = 'Drops'
+      break
+    case 'pull':
+      statistic = 'Pulls'
+      break
+    case 'pick-up':
+      statistic = 'Pick-ups'
+      break
+  }
+
+  return `${subjectName} - ${statistic}`
+}
+
 function isPlayerEntry(record: JournalEntry): record is journalPlayer {
   return record.type === jet.PLAYER
 }
