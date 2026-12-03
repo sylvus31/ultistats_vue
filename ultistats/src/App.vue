@@ -6,7 +6,7 @@ import '@shoelace-style/shoelace/dist/themes/dark.css'
 
 import '@shoelace-style/shoelace/dist/components/details/details.js'
 import VideoPlayer, { type VideoPlayerInstance } from './components/VideoPlayer.vue'
-import { ref, provide, onBeforeUnmount, onMounted } from 'vue'
+import { computed, ref, provide, onBeforeUnmount, onMounted } from 'vue'
 import PlayerSelector from './components/PlayerSelector.vue'
 import WindowHolder from './components/WindowHolder.vue'
 import YoutubeVideoSelector from './components/YoutubeVideoSelector.vue'
@@ -23,7 +23,8 @@ import StatsViewer from './components/StatsViewer.vue'
 import StatViewerMenu from './components/StatViewerMenu.vue'
 import FreeComment from './components/FreeComment.vue'
 import PlayerSearch from './components/PlayerSearch.vue'
-import type { StatSearchRequest } from './stats/statEvents'
+import { useTeamStore } from './stores/Team'
+import { getStatSearchTitle, type StatSearchRequest } from './stats/statEvents'
 const videoPlayerRef = ref<VideoPlayerInstance | null>(null)
 const fileInputRef = ref<HTMLInputElement | null>(null) // Ref for the hidden file input
 const journalViewerRef = ref<InstanceType<typeof JournalViewer> | null>(null)
@@ -31,6 +32,14 @@ const statsViewerRef = ref<InstanceType<typeof StatsViewer> | null>(null)
 const onlyLinePlayers = ref(false)
 const selectedSearchRequest = ref<StatSearchRequest | null>(null)
 const journalStore = useJournalStore()
+const teamStore = useTeamStore()
+const searchWindowTitle = computed(() => {
+  const request = selectedSearchRequest.value
+  if (!request) return 'Search results'
+
+  const subjectName = teamStore.getPlayerByID(request.subjectId)?.name ?? request.subjectId
+  return getStatSearchTitle(request, subjectName) ?? 'Search results'
+})
 
 const warnBeforeUnload = (event: BeforeUnloadEvent) => {
   if (!journalStore.hasUnsavedChanges) return
@@ -124,7 +133,7 @@ provide('videoPlayerRef', videoPlayerRef)
       </WindowHolder>
     </div>
     <div slot="end">
-      <WindowHolder title="Search results" allowVerticalExpand>
+      <WindowHolder :title="searchWindowTitle" allowVerticalExpand>
         <template v-slot:main>
           <PlayerSearch
             :video-player="videoPlayerRef"

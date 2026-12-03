@@ -11,6 +11,7 @@
       header="Player"
       :sortable="true"
       :frozen="true"
+      :pt="{ columnTitle: { title: 'The player or team summarized in this row.' } }"
       style="background-color: #1a1a1a; font-weight: bold"
     >
       <template #body="slotProps">
@@ -25,7 +26,12 @@
         </button>
       </template>
     </Column>
-    <Column field="passes_total" header="P total" :sortable="true">
+    <Column
+      field="passes_total"
+      header="P total"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Total number of pass attempts by this player or team.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -37,7 +43,12 @@
         </button>
       </template>
     </Column>
-    <Column field="passes_success" header="P success" :sortable="true">
+    <Column
+      field="passes_success"
+      header="P success"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Number of pass attempts completed to a teammate.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -53,12 +64,24 @@
         </button>
       </template>
     </Column>
-    <Column header="P success rate">
+    <Column
+      header="P success rate"
+      :pt="{
+        columnTitle: {
+          title: 'Completed passes divided by total pass attempts.',
+        },
+      }"
+    >
       <template #body="slotProps">
         {{ formatSuccessRate(slotProps.data.passes_success, slotProps.data.passes_total) }}
       </template>
     </Column>
-    <Column field="passes_fail" header="P fail" :sortable="true">
+    <Column
+      field="passes_fail"
+      header="P fail"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Number of pass attempts that ended in a turnover.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -74,7 +97,12 @@
         </button>
       </template>
     </Column>
-    <Column field="long_success" header="L success" :sortable="true">
+    <Column
+      field="long_success"
+      header="L success"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Number of completed long-pass attempts.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -91,12 +119,24 @@
         </button>
       </template>
     </Column>
-    <Column header="L success rate">
+    <Column
+      header="L success rate"
+      :pt="{
+        columnTitle: {
+          title: 'Completed long passes divided by all long-pass attempts.',
+        },
+      }"
+    >
       <template #body="slotProps">
         {{ formatSuccessRate(slotProps.data.long_success, slotProps.data.long_total) }}
       </template>
     </Column>
-    <Column field="long_fail" header="L fail" :sortable="true">
+    <Column
+      field="long_fail"
+      header="L fail"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Number of long-pass attempts that ended in a turnover.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -113,7 +153,12 @@
         </button>
       </template>
     </Column>
-    <Column field="passes_D" header="P D" :sortable="true">
+    <Column
+      field="passes_D"
+      header="P D"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Completed passes that directly led to a score.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -129,7 +174,12 @@
         </button>
       </template>
     </Column>
-    <Column field="passes_D" header="P D -1" :sortable="true">
+    <Column
+      field="passes_D"
+      header="P D -1"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Completed passes one pass before the direct scoring pass.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -145,7 +195,12 @@
         </button>
       </template>
     </Column>
-    <Column field="passes_D" header="P D -2" :sortable="true">
+    <Column
+      field="passes_D"
+      header="P D -2"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Completed passes two passes before the direct scoring pass.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -161,26 +216,103 @@
         </button>
       </template>
     </Column>
-    <Column field="points" header="Points" :sortable="true"></Column>
-    <Column field="defenses" header="Defenses" :sortable="true">
+    <Column
+      field="points"
+      header="Points"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Number of points scored by this player or team.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
           class="stat-search-button"
-          :aria-label="`Search defenses by ${slotProps.data.player}`"
-          @click="searchForRow('defense', slotProps.data.id)"
+          :aria-label="`Search points scored by ${slotProps.data.player}`"
+          @click="searchForRow('score', slotProps.data.id)"
         >
-          {{ slotProps.data.defenses }}
+          {{ slotProps.data.points }}
         </button>
       </template>
     </Column>
-    <Column field="played_points" header="Played Points" :sortable="true"></Column>
-    <Column field="played_time" header="Played Time" :sortable="true">
+    <Column
+      field="defenses"
+      header="Defenses (I / B)"
+      :sortable="true"
+      :pt="{
+        columnTitle: {
+          title: 'Total defensive actions (Interceptions / Blocks), followed by interception and block counts.',
+        },
+      }"
+    >
+      <template #body="slotProps">
+        <button
+          type="button"
+          class="stat-search-button"
+          :aria-label="`Search total defenses by ${slotProps.data.player}`"
+          @click="searchForRow('defense', slotProps.data.id)"
+        >
+          {{ slotProps.data.defenses }}
+        </button><span> (</span>
+        <button
+          type="button"
+          class="stat-search-button"
+          :aria-label="`Search interceptions by ${slotProps.data.player}`"
+          @click="searchForRow('intercept', slotProps.data.id)"
+        >
+          {{ slotProps.data.interceptions }}
+        </button><span> / </span>
+        <button
+          type="button"
+          class="stat-search-button"
+          :aria-label="`Search blocks by ${slotProps.data.player}`"
+          @click="searchForRow('block', slotProps.data.id)"
+        >
+          {{ slotProps.data.blocks }}
+        </button><span>)</span>
+      </template>
+    </Column>
+    <Column
+      field="drops"
+      header="Drops"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Number of times this player or team dropped the disc.' } }"
+    >
+      <template #body="slotProps">
+        <button
+          type="button"
+          class="stat-search-button"
+          :aria-label="`Search drops by ${slotProps.data.player}`"
+          @click="searchForRow('drop', slotProps.data.id)"
+        >
+          {{ slotProps.data.drops }}
+        </button>
+      </template>
+    </Column>
+    <Column
+      field="played_points"
+      header="Played Points"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Points played by this player (based on the line).' } }"
+    ></Column>
+    <Column
+      field="played_time"
+      header="Played Time"
+      :sortable="true"
+      :pt="{
+        columnTitle: {
+          title: 'Total duration of points played by this player (from pull to score).',
+        },
+      }"
+    >
       <template #body="slotProps">
         <PlayedTimeCell :value="slotProps.data.played_time" />
       </template>
     </Column>
-    <Column field="time_in_hand_average" header="Time in Hand" :sortable="true">
+    <Column
+      field="time_in_hand_average"
+      header="Time in Hand"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Average time holding the disc before a pass attempt.' } }"
+    >
       <template #body="slotProps">
         <PlayedTimeCell
           v-if="slotProps.data.time_in_hand_average !== null"
@@ -189,7 +321,15 @@
         <span v-else>--</span>
       </template>
     </Column>
-    <Column field="targets" header="Targets">
+    <Column
+      field="targets"
+      header="Targets"
+      :pt="{
+        columnTitle: {
+          title: 'Recipients of this player or team’s completed passes, with counts.',
+        },
+      }"
+    >
       <template #body="slotProps">
         <TargetsCell
           :value="
@@ -204,7 +344,15 @@
         />
       </template>
     </Column>
-    <Column field="providers" header="Providers">
+    <Column
+      field="providers"
+      header="Providers"
+      :pt="{
+        columnTitle: {
+          title: 'Players who completed passes to this player or team, with counts.',
+        },
+      }"
+    >
       <template #body="slotProps">
         <TargetsCell
           :value="
@@ -219,12 +367,21 @@
         />
       </template>
     </Column>
-    <Column field="passesType" header="Passes Type">
+    <Column
+      field="passesType"
+      header="Passes Type"
+      :pt="{ columnTitle: { title: 'Pass types completed by this player or team, with counts.' } }"
+    >
       <template #body="slotProps">
         <TargetsCell :value="slotProps.data.passesType" />
       </template>
     </Column>
-    <Column field="pulls" header="Pulls" :sortable="true">
+    <Column
+      field="pulls"
+      header="Pulls"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Number of pulls made by this player or team.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -236,7 +393,12 @@
         </button>
       </template>
     </Column>
-    <Column field="pickUps" header="Pick Ups" :sortable="true">
+    <Column
+      field="pickUps"
+      header="Pick Ups"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Number of times this player or team picked up the disc.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -371,6 +533,9 @@ interface Row {
   passes_D: [number, number, number]
   points: number
   defenses: number
+  interceptions: number
+  blocks: number
+  drops: number
   played_points: number
   played_time: number
   time_in_hand: number
@@ -414,6 +579,9 @@ const initRow = (id: string) => {
     passes_D: [0, 0, 0] as [number, number, number],
     points: 0,
     defenses: 0,
+    interceptions: 0,
+    blocks: 0,
+    drops: 0,
     played_points: 0,
     played_time: 0,
     time_in_hand: 0,
@@ -508,6 +676,21 @@ const getStatsForOnePoint = (records: JournalEntry[]) => {
       if (playerStats) playerStats.defenses += 1
       return
     }
+    if (event.kind === 'block') {
+      const playerStats = baseValues.get(event.playerId)
+      if (playerStats) playerStats.blocks += 1
+      return
+    }
+    if (event.kind === 'intercept') {
+      const playerStats = baseValues.get(event.playerId)
+      if (playerStats) playerStats.interceptions += 1
+      return
+    }
+    if (event.kind === 'drop') {
+      const playerStats = baseValues.get(event.playerId)
+      if (playerStats) playerStats.drops += 1
+      return
+    }
     if (event.kind === 'pull') {
       const playerStats = baseValues.get(event.playerId)
       if (playerStats) playerStats.pulls += 1
@@ -558,6 +741,9 @@ const getStatsForOnePoint = (records: JournalEntry[]) => {
       }
       teamStats.points += playerStats.points
       teamStats.defenses += playerStats.defenses
+      teamStats.interceptions += playerStats.interceptions
+      teamStats.blocks += playerStats.blocks
+      teamStats.drops += playerStats.drops
       teamStats.time_in_hand += playerStats.time_in_hand
       teamStats.time_in_hand_count += playerStats.time_in_hand_count
       teamStats.pulls += playerStats.pulls
@@ -607,6 +793,9 @@ const updateStatGrid = () => {
       }
       playerTotalStats.points += r.points
       playerTotalStats.defenses += r.defenses
+      playerTotalStats.interceptions += r.interceptions
+      playerTotalStats.blocks += r.blocks
+      playerTotalStats.drops += r.drops
       playerTotalStats.pulls += r.pulls
       playerTotalStats.pickUps += r.pickUps
       playerTotalStats.played_points += r.played_points
