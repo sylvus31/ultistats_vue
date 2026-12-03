@@ -278,19 +278,52 @@ describe('StatsViewer', () => {
     journalStore.addPlayerEntry('p1')
     journalStore.addActionEntry(ACTION_IDS.INTERCEPT, true)
 
-    const defenseButton = wrapper.find('[aria-label="Search defenses by Player One"]')
-    await vi.waitFor(() => expect(defenseButton.text()).toBe('2'))
-    expect(wrapper.find('[aria-label="Search defenses by Player Two"]').text()).toBe('1')
+    const totalDefenseButton = wrapper.find('[aria-label="Search total defenses by Player One"]')
+    const interceptionButton = wrapper.find('[aria-label="Search interceptions by Player One"]')
+    const blockButton = wrapper.find('[aria-label="Search blocks by Player Two"]')
+    await vi.waitFor(() => {
+      expect(totalDefenseButton.text()).toBe('2')
+      expect(interceptionButton.text()).toBe('1')
+      expect(blockButton.text()).toBe('1')
+    })
+    expect(wrapper.findAll('th').map((header) => header.text())).toContain('Defense (I/B)')
+    expect(
+      totalDefenseButton.element.closest('td')?.textContent?.replace(/\s+/g, ' ').trim(),
+    ).toBe('2 (1 / 0)')
+    expect(wrapper.find('[aria-label="Search interceptions by Player Two"]').text()).toBe('0')
+    expect(wrapper.find('[aria-label="Search blocks by Player One"]').text()).toBe('0')
 
-    await defenseButton.trigger('click')
-    expect(wrapper.emitted('select-search')?.at(-1)).toEqual([
-      {
-        subjectId: 'p1',
-        criteria: [
-          { field: 'kind', operator: 'equals', value: 'defense' },
-          { field: 'playerId', operator: 'in', value: ['p1'] },
-        ],
-      },
+    await totalDefenseButton.trigger('click')
+    await interceptionButton.trigger('click')
+    await blockButton.trigger('click')
+    expect(wrapper.emitted('select-search')?.slice(-3)).toEqual([
+      [
+        {
+          subjectId: 'p1',
+          criteria: [
+            { field: 'kind', operator: 'equals', value: 'defense' },
+            { field: 'playerId', operator: 'in', value: ['p1'] },
+          ],
+        },
+      ],
+      [
+        {
+          subjectId: 'p1',
+          criteria: [
+            { field: 'kind', operator: 'equals', value: 'intercept' },
+            { field: 'playerId', operator: 'in', value: ['p1'] },
+          ],
+        },
+      ],
+      [
+        {
+          subjectId: 'p2',
+          criteria: [
+            { field: 'kind', operator: 'equals', value: 'block' },
+            { field: 'playerId', operator: 'in', value: ['p2'] },
+          ],
+        },
+      ],
     ])
 
     wrapper.unmount()

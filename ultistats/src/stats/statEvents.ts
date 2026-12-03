@@ -38,6 +38,16 @@ export type StatEvent =
       record: journalAction
     }
   | {
+      kind: 'block'
+      playerId: string
+      record: journalAction
+    }
+  | {
+      kind: 'intercept'
+      playerId: string
+      record: journalAction
+    }
+  | {
       kind: 'pull' | 'pick-up'
       playerId: string
       record: journalAction
@@ -194,6 +204,19 @@ export function buildStatEvents(
         playerId: latestPlayer.name,
         record,
       })
+      if (isActionEntry(record, ACTION_IDS.BLOCK)) {
+        events.push({
+          kind: 'block',
+          playerId: latestPlayer.name,
+          record,
+        })
+      } else if (isActionEntry(record, ACTION_IDS.INTERCEPT)) {
+        events.push({
+          kind: 'intercept',
+          playerId: latestPlayer.name,
+          record,
+        })
+      }
     } else if (latestPlayer && isActionEntry(record, ACTION_IDS.PULL)) {
       if (canTrackPossessionActions) {
         events.push({

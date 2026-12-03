@@ -173,16 +173,32 @@
         </button>
       </template>
     </Column>
-    <Column field="defenses" header="Defenses" :sortable="true">
+    <Column field="defenses" header="Defenses (I / B)" :sortable="true">
       <template #body="slotProps">
         <button
           type="button"
           class="stat-search-button"
-          :aria-label="`Search defenses by ${slotProps.data.player}`"
+          :aria-label="`Search total defenses by ${slotProps.data.player}`"
           @click="searchForRow('defense', slotProps.data.id)"
         >
           {{ slotProps.data.defenses }}
-        </button>
+        </button><span> (</span>
+        <button
+          type="button"
+          class="stat-search-button"
+          :aria-label="`Search interceptions by ${slotProps.data.player}`"
+          @click="searchForRow('intercept', slotProps.data.id)"
+        >
+          {{ slotProps.data.interceptions }}
+        </button><span> / </span>
+        <button
+          type="button"
+          class="stat-search-button"
+          :aria-label="`Search blocks by ${slotProps.data.player}`"
+          @click="searchForRow('block', slotProps.data.id)"
+        >
+          {{ slotProps.data.blocks }}
+        </button><span>)</span>
       </template>
     </Column>
     <Column field="played_points" header="Played Points" :sortable="true"></Column>
@@ -382,6 +398,8 @@ interface Row {
   passes_D: [number, number, number]
   points: number
   defenses: number
+  interceptions: number
+  blocks: number
   played_points: number
   played_time: number
   time_in_hand: number
@@ -425,6 +443,8 @@ const initRow = (id: string) => {
     passes_D: [0, 0, 0] as [number, number, number],
     points: 0,
     defenses: 0,
+    interceptions: 0,
+    blocks: 0,
     played_points: 0,
     played_time: 0,
     time_in_hand: 0,
@@ -519,6 +539,16 @@ const getStatsForOnePoint = (records: JournalEntry[]) => {
       if (playerStats) playerStats.defenses += 1
       return
     }
+    if (event.kind === 'block') {
+      const playerStats = baseValues.get(event.playerId)
+      if (playerStats) playerStats.blocks += 1
+      return
+    }
+    if (event.kind === 'intercept') {
+      const playerStats = baseValues.get(event.playerId)
+      if (playerStats) playerStats.interceptions += 1
+      return
+    }
     if (event.kind === 'pull') {
       const playerStats = baseValues.get(event.playerId)
       if (playerStats) playerStats.pulls += 1
@@ -569,6 +599,8 @@ const getStatsForOnePoint = (records: JournalEntry[]) => {
       }
       teamStats.points += playerStats.points
       teamStats.defenses += playerStats.defenses
+      teamStats.interceptions += playerStats.interceptions
+      teamStats.blocks += playerStats.blocks
       teamStats.time_in_hand += playerStats.time_in_hand
       teamStats.time_in_hand_count += playerStats.time_in_hand_count
       teamStats.pulls += playerStats.pulls
@@ -618,6 +650,8 @@ const updateStatGrid = () => {
       }
       playerTotalStats.points += r.points
       playerTotalStats.defenses += r.defenses
+      playerTotalStats.interceptions += r.interceptions
+      playerTotalStats.blocks += r.blocks
       playerTotalStats.pulls += r.pulls
       playerTotalStats.pickUps += r.pickUps
       playerTotalStats.played_points += r.played_points

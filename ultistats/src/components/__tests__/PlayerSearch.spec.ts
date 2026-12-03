@@ -562,6 +562,32 @@ describe('PlayerSearch', () => {
     )
 
     wrapper.unmount()
+
+    const interceptSearch = mount(PlayerSearch, {
+      props: {
+        videoPlayer: null,
+        searchRequest: createStatSearchRequest('intercept', 'p1', ['p1']),
+      },
+    })
+    const interceptResults = interceptSearch.findAll('.result-entry')
+    expect(interceptResults).toHaveLength(1)
+    expect(interceptResults[0].text()).toContain('Intercept')
+    expect(interceptResults[0].attributes('aria-label')).toContain('6 seconds')
+
+    interceptSearch.unmount()
+
+    const blockSearch = mount(PlayerSearch, {
+      props: {
+        videoPlayer: null,
+        searchRequest: createStatSearchRequest('block', 'p2', ['p2']),
+      },
+    })
+    const blockResults = blockSearch.findAll('.result-entry')
+    expect(blockResults).toHaveLength(1)
+    expect(blockResults[0].text()).toContain('Block')
+    expect(blockResults[0].attributes('aria-label')).toContain('4 seconds')
+
+    blockSearch.unmount()
   })
 
   it('finds pull and pick-up action records', async () => {
