@@ -48,6 +48,11 @@ export type StatEvent =
       record: journalAction
     }
   | {
+      kind: 'drop'
+      playerId: string
+      record: journalAction
+    }
+  | {
       kind: 'pull' | 'pick-up'
       playerId: string
       record: journalAction
@@ -217,6 +222,13 @@ export function buildStatEvents(
           record,
         })
       }
+    } else if (latestPlayer && isActionEntry(record, ACTION_IDS.DROP)) {
+      events.push({
+        kind: 'drop',
+        playerId: latestPlayer.name,
+        record,
+      })
+      canTrackPossessionActions = false
     } else if (latestPlayer && isActionEntry(record, ACTION_IDS.PULL)) {
       if (canTrackPossessionActions) {
         events.push({

@@ -52,7 +52,7 @@ describe('StatsViewer', () => {
     const wrapper = mount(StatsViewer)
 
     await vi.waitFor(() => {
-      expect(wrapper.findAll('.stat_viewer th [title]')).toHaveLength(21)
+      expect(wrapper.findAll('.stat_viewer th [title]')).toHaveLength(22)
     })
 
     const headers = wrapper.findAll('.stat_viewer th')
@@ -345,6 +345,38 @@ describe('StatsViewer', () => {
           ],
         },
       ],
+    ])
+
+    wrapper.unmount()
+  })
+
+  it('counts and searches drops by player and team', async () => {
+    const wrapper = mount(StatsViewer)
+    const journalStore = useJournalStore()
+
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Player One'))
+    journalStore.addPlayerEntry('p1')
+    journalStore.addActionEntry(ACTION_IDS.DROP, false)
+    journalStore.addPlayerEntry('p2')
+    journalStore.addActionEntry(ACTION_IDS.DROP, false)
+
+    const playerOneDrops = wrapper.find('[aria-label="Search drops by Player One"]')
+    await vi.waitFor(() => {
+      expect(playerOneDrops.text()).toBe('1')
+      expect(wrapper.find('[aria-label="Search drops by Player Two"]').text()).toBe('1')
+      expect(wrapper.find('[aria-label="Search drops by Home"]').text()).toBe('1')
+      expect(wrapper.find('[aria-label="Search drops by Away"]').text()).toBe('1')
+    })
+
+    await playerOneDrops.trigger('click')
+    expect(wrapper.emitted('select-search')?.at(-1)).toEqual([
+      {
+        subjectId: 'p1',
+        criteria: [
+          { field: 'kind', operator: 'equals', value: 'drop' },
+          { field: 'playerId', operator: 'in', value: ['p1'] },
+        ],
+      },
     ])
 
     wrapper.unmount()

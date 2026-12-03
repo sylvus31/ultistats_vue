@@ -590,6 +590,72 @@ describe('PlayerSearch', () => {
     blockSearch.unmount()
   })
 
+  it('shows three entries before a selected player drop', async () => {
+    const teamStore = useTeamStore()
+    await vi.waitFor(() => expect(teamStore.teams[0].players).toHaveLength(1))
+
+    usePassesStore().setPasses([{ id: 'pass', name: 'Forehand', isActive: true }])
+    useActionsStore().setActions(
+      [{ id: ACTION_IDS.DROP, name: 'Drop', type: ActionType.NEGATIVE }],
+      [],
+    )
+    const journalStore = useJournalStore()
+    const records: JournalEntry[] = [
+      { id: 1, type: JournalEntryType.PLAYER, name: 'p1', ts: 1, source: JournalEntrySource.USER },
+      {
+        id: 2,
+        type: JournalEntryType.PASS,
+        name: 'pass',
+        ts: 2,
+        source: JournalEntrySource.USER,
+        modifiers: new Set(),
+      },
+      { id: 3, type: JournalEntryType.PLAYER, name: 'p1', ts: 3, source: JournalEntrySource.USER },
+      {
+        id: 4,
+        type: JournalEntryType.PASS,
+        name: 'pass',
+        ts: 4,
+        source: JournalEntrySource.USER,
+        modifiers: new Set(),
+      },
+      {
+        id: 5,
+        type: JournalEntryType.NEGATIVE_ACTION,
+        name: ACTION_IDS.DROP,
+        ts: 5,
+        source: JournalEntrySource.USER,
+      },
+      { id: 6, type: JournalEntryType.PLAYER, name: 'p2', ts: 6, source: JournalEntrySource.USER },
+      {
+        id: 7,
+        type: JournalEntryType.NEGATIVE_ACTION,
+        name: ACTION_IDS.DROP,
+        ts: 7,
+        source: JournalEntrySource.USER,
+      },
+    ]
+    records.forEach((record) => journalStore.addRecord(record))
+
+    const wrapper = mount(PlayerSearch, {
+      props: {
+        videoPlayer: null,
+        searchRequest: createStatSearchRequest('drop', 'p1', ['p1']),
+      },
+    })
+
+    const results = wrapper.findAll('.result-entry')
+    expect(results).toHaveLength(1)
+    expect(results[0].findAll('span').map((entry) => entry.text().trim())).toEqual([
+      'Forehand',
+      'Player One',
+      'Forehand',
+    ])
+    expect(results[0].attributes('aria-label')).toContain('5 seconds')
+
+    wrapper.unmount()
+  })
+
   it('finds pull and pick-up action records', async () => {
     const teamStore = useTeamStore()
     await vi.waitFor(() => expect(teamStore.teams[0].players).toHaveLength(1))

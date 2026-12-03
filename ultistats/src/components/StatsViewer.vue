@@ -271,6 +271,23 @@
       </template>
     </Column>
     <Column
+      field="drops"
+      header="Drops"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Number of times this player or team dropped the disc.' } }"
+    >
+      <template #body="slotProps">
+        <button
+          type="button"
+          class="stat-search-button"
+          :aria-label="`Search drops by ${slotProps.data.player}`"
+          @click="searchForRow('drop', slotProps.data.id)"
+        >
+          {{ slotProps.data.drops }}
+        </button>
+      </template>
+    </Column>
+    <Column
       field="played_points"
       header="Played Points"
       :sortable="true"
@@ -518,6 +535,7 @@ interface Row {
   defenses: number
   interceptions: number
   blocks: number
+  drops: number
   played_points: number
   played_time: number
   time_in_hand: number
@@ -563,6 +581,7 @@ const initRow = (id: string) => {
     defenses: 0,
     interceptions: 0,
     blocks: 0,
+    drops: 0,
     played_points: 0,
     played_time: 0,
     time_in_hand: 0,
@@ -667,6 +686,11 @@ const getStatsForOnePoint = (records: JournalEntry[]) => {
       if (playerStats) playerStats.interceptions += 1
       return
     }
+    if (event.kind === 'drop') {
+      const playerStats = baseValues.get(event.playerId)
+      if (playerStats) playerStats.drops += 1
+      return
+    }
     if (event.kind === 'pull') {
       const playerStats = baseValues.get(event.playerId)
       if (playerStats) playerStats.pulls += 1
@@ -719,6 +743,7 @@ const getStatsForOnePoint = (records: JournalEntry[]) => {
       teamStats.defenses += playerStats.defenses
       teamStats.interceptions += playerStats.interceptions
       teamStats.blocks += playerStats.blocks
+      teamStats.drops += playerStats.drops
       teamStats.time_in_hand += playerStats.time_in_hand
       teamStats.time_in_hand_count += playerStats.time_in_hand_count
       teamStats.pulls += playerStats.pulls
@@ -770,6 +795,7 @@ const updateStatGrid = () => {
       playerTotalStats.defenses += r.defenses
       playerTotalStats.interceptions += r.interceptions
       playerTotalStats.blocks += r.blocks
+      playerTotalStats.drops += r.drops
       playerTotalStats.pulls += r.pulls
       playerTotalStats.pickUps += r.pickUps
       playerTotalStats.played_points += r.played_points
