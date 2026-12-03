@@ -81,6 +81,7 @@ describe('StatsViewer', () => {
     await wrapper
       .find('[aria-label="Search two-passes-earlier score-leading passes by Player One"]')
       .trigger('click')
+    await wrapper.find('[aria-label="Search points scored by Player One"]').trigger('click')
     expect(wrapper.emitted('select-search')).toEqual([
       [
         {
@@ -161,6 +162,15 @@ describe('StatsViewer', () => {
           ],
         },
       ]),
+      [
+        {
+          subjectId: 'p1',
+          criteria: [
+            { field: 'kind', operator: 'equals', value: 'score' },
+            { field: 'playerId', operator: 'in', value: ['p1'] },
+          ],
+        },
+      ],
     ])
 
     wrapper.unmount()
@@ -220,6 +230,38 @@ describe('StatsViewer', () => {
           .text(),
       ).toBe('1')
     })
+
+    wrapper.unmount()
+  })
+
+  it('links each player Points total to their score actions', async () => {
+    const wrapper = mount(StatsViewer)
+    const journalStore = useJournalStore()
+    useStateStore().statsScope = 2
+
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Player One'))
+    journalStore.addPlayerEntry('p1')
+    journalStore.addActionEntry(ACTION_IDS.SCORE, true)
+    journalStore.addPlayerEntry('p2')
+    journalStore.addActionEntry(ACTION_IDS.SCORE, true)
+
+    const playerOnePoints = wrapper.find('[aria-label="Search points scored by Player One"]')
+    const playerTwoPoints = wrapper.find('[aria-label="Search points scored by Player Two"]')
+    await vi.waitFor(() => {
+      expect(playerOnePoints.text()).toBe('1')
+      expect(playerTwoPoints.text()).toBe('1')
+    })
+
+    await playerOnePoints.trigger('click')
+    expect(wrapper.emitted('select-search')?.at(-1)).toEqual([
+      {
+        subjectId: 'p1',
+        criteria: [
+          { field: 'kind', operator: 'equals', value: 'score' },
+          { field: 'playerId', operator: 'in', value: ['p1'] },
+        ],
+      },
+    ])
 
     wrapper.unmount()
   })

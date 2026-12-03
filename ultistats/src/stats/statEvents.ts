@@ -28,6 +28,11 @@ export type StatEvent =
       level: 0 | 1 | 2
     }
   | {
+      kind: 'score'
+      playerId: string
+      record: journalAction
+    }
+  | {
       kind: 'defense'
       playerId: string
       record: journalAction
@@ -227,6 +232,12 @@ export function buildStatEvents(
       }
     }
     if (!scorer) return
+
+    events.push({
+      kind: 'score',
+      playerId: scorer.name,
+      record,
+    })
 
     let receiverRecordId = scorer.id
     let beforeIndex = scoreIndex

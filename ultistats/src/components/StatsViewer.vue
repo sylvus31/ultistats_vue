@@ -161,7 +161,18 @@
         </button>
       </template>
     </Column>
-    <Column field="points" header="Points" :sortable="true"></Column>
+    <Column field="points" header="Points" :sortable="true">
+      <template #body="slotProps">
+        <button
+          type="button"
+          class="stat-search-button"
+          :aria-label="`Search points scored by ${slotProps.data.player}`"
+          @click="searchForRow('score', slotProps.data.id)"
+        >
+          {{ slotProps.data.points }}
+        </button>
+      </template>
+    </Column>
     <Column field="defenses" header="Defenses" :sortable="true">
       <template #body="slotProps">
         <button

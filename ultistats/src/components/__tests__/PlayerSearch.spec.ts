@@ -437,6 +437,73 @@ describe('PlayerSearch', () => {
     wrapper.unmount()
   })
 
+  it('shows three preceding entries for each matching score', async () => {
+    const teamStore = useTeamStore()
+    await vi.waitFor(() => expect(teamStore.teams[0].players).toHaveLength(1))
+
+    usePassesStore().setPasses([{ id: 'pass', name: 'Forehand', isActive: true }])
+    useStateStore().statsScope = 2
+    useActionsStore().setActions(
+      [{ id: ACTION_IDS.SCORE, name: 'Score', type: ActionType.POSITIVE }],
+      [],
+    )
+    const journalStore = useJournalStore()
+    const records: JournalEntry[] = [
+      { id: 1, type: JournalEntryType.PLAYER, name: 'p1', ts: 1, source: JournalEntrySource.USER },
+      {
+        id: 2,
+        type: JournalEntryType.PASS,
+        name: 'pass',
+        ts: 2,
+        source: JournalEntrySource.USER,
+        modifiers: new Set(),
+      },
+      { id: 3, type: JournalEntryType.PLAYER, name: 'p1', ts: 3, source: JournalEntrySource.USER },
+      {
+        id: 4,
+        type: JournalEntryType.PASS,
+        name: 'pass',
+        ts: 4,
+        source: JournalEntrySource.USER,
+        modifiers: new Set(),
+      },
+      {
+        id: 5,
+        type: JournalEntryType.POSITIVE_ACTION,
+        name: ACTION_IDS.SCORE,
+        ts: 5,
+        source: JournalEntrySource.USER,
+      },
+      { id: 6, type: JournalEntryType.PLAYER, name: 'p2', ts: 6, source: JournalEntrySource.USER },
+      {
+        id: 7,
+        type: JournalEntryType.POSITIVE_ACTION,
+        name: ACTION_IDS.SCORE,
+        ts: 7,
+        source: JournalEntrySource.USER,
+      },
+    ]
+    records.forEach((record) => journalStore.addRecord(record))
+
+    const wrapper = mount(PlayerSearch, {
+      props: {
+        videoPlayer: null,
+        searchRequest: createStatSearchRequest('score', 'p1', ['p1']),
+      },
+    })
+
+    const results = wrapper.findAll('.result-entry')
+    expect(results).toHaveLength(1)
+    expect(results[0].attributes('aria-label')).toContain('5 seconds')
+    expect(results[0].findAll('span').map((entry) => entry.text().trim())).toEqual([
+      'Forehand',
+      'Player One',
+      'Forehand',
+    ])
+
+    wrapper.unmount()
+  })
+
   it('finds defense actions for a selected player', async () => {
     const teamStore = useTeamStore()
     await vi.waitFor(() => expect(teamStore.teams[0].players).toHaveLength(1))
