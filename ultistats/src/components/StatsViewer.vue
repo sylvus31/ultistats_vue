@@ -11,6 +11,7 @@
       header="Player"
       :sortable="true"
       :frozen="true"
+      :pt="{ columnTitle: { title: 'The player or team summarized in this row.' } }"
       style="background-color: #1a1a1a; font-weight: bold"
     >
       <template #body="slotProps">
@@ -25,7 +26,12 @@
         </button>
       </template>
     </Column>
-    <Column field="passes_total" header="P total" :sortable="true">
+    <Column
+      field="passes_total"
+      header="P total"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Total number of pass attempts by this player or team.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -37,7 +43,12 @@
         </button>
       </template>
     </Column>
-    <Column field="passes_success" header="P success" :sortable="true">
+    <Column
+      field="passes_success"
+      header="P success"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Number of pass attempts completed to a teammate.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -53,12 +64,24 @@
         </button>
       </template>
     </Column>
-    <Column header="P success rate">
+    <Column
+      header="P success rate"
+      :pt="{
+        columnTitle: {
+          title: 'Completed passes divided by total pass attempts.',
+        },
+      }"
+    >
       <template #body="slotProps">
         {{ formatSuccessRate(slotProps.data.passes_success, slotProps.data.passes_total) }}
       </template>
     </Column>
-    <Column field="passes_fail" header="P fail" :sortable="true">
+    <Column
+      field="passes_fail"
+      header="P fail"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Number of pass attempts that ended in a turnover.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -74,7 +97,12 @@
         </button>
       </template>
     </Column>
-    <Column field="long_success" header="L success" :sortable="true">
+    <Column
+      field="long_success"
+      header="L success"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Number of completed long-pass attempts.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -91,12 +119,24 @@
         </button>
       </template>
     </Column>
-    <Column header="L success rate">
+    <Column
+      header="L success rate"
+      :pt="{
+        columnTitle: {
+          title: 'Completed long passes divided by all long-pass attempts.',
+        },
+      }"
+    >
       <template #body="slotProps">
         {{ formatSuccessRate(slotProps.data.long_success, slotProps.data.long_total) }}
       </template>
     </Column>
-    <Column field="long_fail" header="L fail" :sortable="true">
+    <Column
+      field="long_fail"
+      header="L fail"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Number of long-pass attempts that ended in a turnover.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -113,7 +153,12 @@
         </button>
       </template>
     </Column>
-    <Column field="passes_D" header="P D" :sortable="true">
+    <Column
+      field="passes_D"
+      header="P D"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Completed passes that directly led to a score.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -129,7 +174,12 @@
         </button>
       </template>
     </Column>
-    <Column field="passes_D" header="P D -1" :sortable="true">
+    <Column
+      field="passes_D"
+      header="P D -1"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Completed passes one pass before the direct scoring pass.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -145,7 +195,12 @@
         </button>
       </template>
     </Column>
-    <Column field="passes_D" header="P D -2" :sortable="true">
+    <Column
+      field="passes_D"
+      header="P D -2"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Completed passes two passes before the direct scoring pass.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -161,7 +216,12 @@
         </button>
       </template>
     </Column>
-    <Column field="points" header="Points" :sortable="true">
+    <Column
+      field="points"
+      header="Points"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Number of points scored by this player or team.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -173,7 +233,16 @@
         </button>
       </template>
     </Column>
-    <Column field="defenses" header="Defenses (I / B)" :sortable="true">
+    <Column
+      field="defenses"
+      header="Defenses (I / B)"
+      :sortable="true"
+      :pt="{
+        columnTitle: {
+          title: 'Total defensive actions (Interceptions / Blocks), followed by interception and block counts.',
+        },
+      }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -201,13 +270,32 @@
         </button><span>)</span>
       </template>
     </Column>
-    <Column field="played_points" header="Played Points" :sortable="true"></Column>
-    <Column field="played_time" header="Played Time" :sortable="true">
+    <Column
+      field="played_points"
+      header="Played Points"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Points played by this player (based on the line).' } }"
+    ></Column>
+    <Column
+      field="played_time"
+      header="Played Time"
+      :sortable="true"
+      :pt="{
+        columnTitle: {
+          title: 'Total duration of points played by this player (from pull to score).',
+        },
+      }"
+    >
       <template #body="slotProps">
         <PlayedTimeCell :value="slotProps.data.played_time" />
       </template>
     </Column>
-    <Column field="time_in_hand_average" header="Time in Hand" :sortable="true">
+    <Column
+      field="time_in_hand_average"
+      header="Time in Hand"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Average time holding the disc before a pass attempt.' } }"
+    >
       <template #body="slotProps">
         <PlayedTimeCell
           v-if="slotProps.data.time_in_hand_average !== null"
@@ -216,7 +304,15 @@
         <span v-else>--</span>
       </template>
     </Column>
-    <Column field="targets" header="Targets">
+    <Column
+      field="targets"
+      header="Targets"
+      :pt="{
+        columnTitle: {
+          title: 'Recipients of this player or team’s completed passes, with counts.',
+        },
+      }"
+    >
       <template #body="slotProps">
         <TargetsCell
           :value="
@@ -231,7 +327,15 @@
         />
       </template>
     </Column>
-    <Column field="providers" header="Providers">
+    <Column
+      field="providers"
+      header="Providers"
+      :pt="{
+        columnTitle: {
+          title: 'Players who completed passes to this player or team, with counts.',
+        },
+      }"
+    >
       <template #body="slotProps">
         <TargetsCell
           :value="
@@ -246,12 +350,21 @@
         />
       </template>
     </Column>
-    <Column field="passesType" header="Passes Type">
+    <Column
+      field="passesType"
+      header="Passes Type"
+      :pt="{ columnTitle: { title: 'Pass types completed by this player or team, with counts.' } }"
+    >
       <template #body="slotProps">
         <TargetsCell :value="slotProps.data.passesType" />
       </template>
     </Column>
-    <Column field="pulls" header="Pulls" :sortable="true">
+    <Column
+      field="pulls"
+      header="Pulls"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Number of pulls made by this player or team.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"
@@ -263,7 +376,12 @@
         </button>
       </template>
     </Column>
-    <Column field="pickUps" header="Pick Ups" :sortable="true">
+    <Column
+      field="pickUps"
+      header="Pick Ups"
+      :sortable="true"
+      :pt="{ columnTitle: { title: 'Number of times this player or team picked up the disc.' } }"
+    >
       <template #body="slotProps">
         <button
           type="button"

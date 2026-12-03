@@ -48,6 +48,27 @@ describe('StatsViewer', () => {
     vi.unstubAllGlobals()
   })
 
+  it('provides explanations on all stats column headers', async () => {
+    const wrapper = mount(StatsViewer)
+
+    await vi.waitFor(() => {
+      expect(wrapper.findAll('.stat_viewer th [title]')).toHaveLength(21)
+    })
+
+    const headers = wrapper.findAll('.stat_viewer th')
+    const passTotalHeader = headers.find((header) => header.text().startsWith('P total'))
+    const defenseHeader = headers.find((header) => header.text().startsWith('Defenses'))
+
+    expect(passTotalHeader?.find('[title]').attributes('title')).toBe(
+      'Total number of pass attempts by this player or team.',
+    )
+    expect(defenseHeader?.find('[title]').attributes('title')).toContain(
+      'Total defensive actions',
+    )
+
+    wrapper.unmount()
+  })
+
   it('lists players when the default teams load asynchronously', async () => {
     const wrapper = mount(StatsViewer)
 
@@ -286,7 +307,7 @@ describe('StatsViewer', () => {
       expect(interceptionButton.text()).toBe('1')
       expect(blockButton.text()).toBe('1')
     })
-    expect(wrapper.findAll('th').map((header) => header.text())).toContain('Defense (I/B)')
+    expect(wrapper.findAll('th').map((header) => header.text())).toContain('Defenses (I / B)')
     expect(
       totalDefenseButton.element.closest('td')?.textContent?.replace(/\s+/g, ' ').trim(),
     ).toBe('2 (1 / 0)')
