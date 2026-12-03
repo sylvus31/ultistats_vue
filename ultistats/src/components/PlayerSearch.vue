@@ -10,6 +10,8 @@ import { useStateStore } from '@/stores/StateStore'
 import { getPointsForStats } from '@/stores/pointsStore'
 import type { VideoPlayerInstance } from '@/components/VideoPlayer.vue'
 import { JournalEntryType as jet } from '@/types/journaltypes'
+import { ACTION_IDS } from '@/types/catalogIds'
+import { isActionRecord } from '@/types/scoreAction'
 import {
   buildStatEvents,
   searchStatEvents,
@@ -20,13 +22,14 @@ const props = defineProps<{
   videoPlayer: Pick<VideoPlayerInstance, 'goTo' | 'play'> | null
 }>()
 const searchRequest = defineModel<StatSearchRequest | null>('searchRequest', { default: null })
+const searchKind = computed(() => {
+  const kindCriterion = searchRequest.value?.criteria.find(
+    (criterion) => criterion.field === 'kind',
+  )
+  return kindCriterion?.field === 'kind' ? kindCriterion.value : undefined
+})
 const isPrecedingEntrySearch = computed(
-  () =>
-    searchRequest.value?.criteria.some(
-      (criterion) =>
-        criterion.field === 'kind' &&
-        (criterion.value === 'score' || criterion.value === 'drop'),
-    ) ?? false,
+  () => searchKind.value === 'score' || searchKind.value === 'drop' || searchKind.value === 'pick-up',
 )
 
 const journalStore = useJournalStore()
@@ -44,6 +47,13 @@ const selectedPoints = computed(() =>
   ),
 )
 const selectedRecords = computed(() => selectedPoints.value.flatMap((point) => point.records))
+function getContextRecord(records: JournalEntry[], recordIndex: number): JournalEntry | undefined {
+  const record = records[recordIndex]
+  return record && isActionRecord(record, ACTION_IDS.PICK_UP_DISC)
+    ? records[recordIndex - 1]
+    : record
+}
+
 const statEvents = computed(() =>
   selectedPoints.value.flatMap((point) =>
     buildStatEvents(point.records, (playerId) => {
@@ -58,15 +68,21 @@ const occurrences = computed(() => {
   return searchStatEvents(statEvents.value, searchRequest.value.criteria).flatMap((event) => {
     const index = records.findIndex((record) => record.id === event.record.id)
     if (index < 0) return []
+    const previous = getContextRecord(records, index - 1)
+    let next = getContextRecord(records, index + 1)
+    if (next?.id === event.record.id) next = undefined
+
     return [
       {
         record: event.record,
-        previous: records[index - 1],
-        next: records[index + 1],
+        previous,
+        next,
         preceding:
           event.kind === 'score' || event.kind === 'drop'
             ? records.slice(Math.max(0, index - 3), index)
-            : [],
+            : event.kind === 'pick-up'
+              ? records.slice(Math.max(0, index - 1), index)
+              : [],
       },
     ]
   })
@@ -109,7 +125,10 @@ function goToOccurrence(timestamp: number) {
           <button
             type="button"
             class="result-entry"
-            :class="{ 'result-entry--preceding': isPrecedingEntrySearch }"
+            :class="{
+              'result-entry--preceding': isPrecedingEntrySearch,
+              'result-entry--single-preceding': searchKind === 'pick-up',
+            }"
             :aria-label="`Go to ${getRecordName(occurrence.record)} at ${occurrence.record.ts} seconds`"
             @click="goToOccurrence(occurrence.record.ts)"
           >
@@ -203,6 +222,10 @@ function goToOccurrence(timestamp: number) {
 
 .result-entry--preceding {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.result-entry--single-preceding {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .result-entry span {

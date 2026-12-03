@@ -252,6 +252,55 @@ describe('PlayerSearch', () => {
     wrapper.unmount()
   })
 
+  it('replaces a pick-up action in pass context with its preceding record', async () => {
+    const teamStore = useTeamStore()
+    await vi.waitFor(() => expect(teamStore.teams[0].players).toHaveLength(1))
+
+    usePassesStore().setPasses([{ id: 'pass', name: 'Forehand', isActive: true }])
+    useActionsStore().setActions(
+      [{ id: ACTION_IDS.PICK_UP_DISC, name: 'Pick Up Disc', type: ActionType.POSITIVE }],
+      [],
+    )
+    const journalStore = useJournalStore()
+    const records: JournalEntry[] = [
+      { id: 1, type: JournalEntryType.PLAYER, name: 'p1', ts: 1, source: JournalEntrySource.USER },
+      {
+        id: 2,
+        type: JournalEntryType.POSITIVE_ACTION,
+        name: ACTION_IDS.PICK_UP_DISC,
+        ts: 2,
+        source: JournalEntrySource.USER,
+      },
+      {
+        id: 3,
+        type: JournalEntryType.PASS,
+        name: 'pass',
+        ts: 3,
+        source: JournalEntrySource.USER,
+        modifiers: new Set(),
+      },
+      { id: 4, type: JournalEntryType.PLAYER, name: 'p2', ts: 4, source: JournalEntrySource.USER },
+    ]
+    records.forEach((record) => journalStore.addRecord(record))
+
+    const wrapper = mount(PlayerSearch, {
+      props: {
+        videoPlayer: null,
+        searchRequest: createStatSearchRequest('pass-attempt', 't0', ['t0', 'p1']),
+      },
+    })
+
+    const results = wrapper.findAll('.result-entry')
+    expect(results).toHaveLength(1)
+    expect(results[0].text()).toContain('Player One')
+    expect(results[0].text()).toContain('Forehand')
+    expect(results[0].text()).toContain('Player Two')
+    expect(results[0].text()).not.toContain('Pick Up Disc')
+    expect(results[0].attributes('aria-label')).toContain('3 seconds')
+
+    wrapper.unmount()
+  })
+
   it('filters successful, failed, and long-pass searches for a selected team', async () => {
     const teamStore = useTeamStore()
     await vi.waitFor(() => expect(teamStore.teams[0].players).toHaveLength(1))
@@ -656,7 +705,7 @@ describe('PlayerSearch', () => {
     wrapper.unmount()
   })
 
-  it('finds pull and pick-up action records', async () => {
+  it('shows pull records and the entry before a pick-up', async () => {
     const teamStore = useTeamStore()
     await vi.waitFor(() => expect(teamStore.teams[0].players).toHaveLength(1))
 
@@ -708,9 +757,10 @@ describe('PlayerSearch', () => {
       searchRequest: createStatSearchRequest('pick-up', 't0', ['t0', 'p1']),
     })
     expect(wrapper.findAll('.result-entry')).toHaveLength(1)
-    expect(wrapper.find('.result-entry').attributes('aria-label')).toContain(
-      'Pick Up Disc at 2 seconds',
-    )
+    expect(wrapper.find('.result-entry').attributes('aria-label')).toContain('Pick Up Disc at 2 seconds')
+    expect(wrapper.find('.result-entry').findAll('span').map((entry) => entry.text().trim())).toEqual([
+      'Player One',
+    ])
 
     wrapper.unmount()
   })
@@ -760,6 +810,7 @@ describe('PlayerSearch', () => {
     records.forEach((record) => journalStore.addRecord(record))
 
     const stateStore = useStateStore()
+    stateStore.statsScope = 0
     stateStore.pointIndex = 1
     const wrapper = mount(PlayerSearch, {
       props: {

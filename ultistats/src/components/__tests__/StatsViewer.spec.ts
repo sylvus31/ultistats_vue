@@ -258,7 +258,6 @@ describe('StatsViewer', () => {
   it('links each player Points total to their score actions', async () => {
     const wrapper = mount(StatsViewer)
     const journalStore = useJournalStore()
-    useStateStore().statsScope = 2
 
     await vi.waitFor(() => expect(wrapper.text()).toContain('Player One'))
     journalStore.addPlayerEntry('p1')

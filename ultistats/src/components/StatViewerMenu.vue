@@ -10,6 +10,7 @@ function onChangedScope(event: Event) {
   <select
     class="input-base stats-scope-selector"
     aria-label="Stats scope"
+    :value="stateStore.statsScope"
     @change="onChangedScope($event)"
   >
     <option value="0">Current point</option>
