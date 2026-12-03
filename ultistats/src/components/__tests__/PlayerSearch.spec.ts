@@ -705,7 +705,7 @@ describe('PlayerSearch', () => {
     wrapper.unmount()
   })
 
-  it('shows pull records and the entry before a pick-up', async () => {
+  it('shows pull records and entries around a pick-up without the pick-up action', async () => {
     const teamStore = useTeamStore()
     await vi.waitFor(() => expect(teamStore.teams[0].players).toHaveLength(1))
 
@@ -733,13 +733,7 @@ describe('PlayerSearch', () => {
         ts: 3,
         source: JournalEntrySource.USER,
       },
-      {
-        id: 4,
-        type: JournalEntryType.POSITIVE_ACTION,
-        name: ACTION_IDS.PICK_UP_DISC,
-        ts: 4,
-        source: JournalEntrySource.USER,
-      },
+      { id: 4, type: JournalEntryType.PLAYER, name: 'p2', ts: 4, source: JournalEntrySource.USER },
     ]
     records.forEach((record) => journalStore.addRecord(record))
 
@@ -760,7 +754,10 @@ describe('PlayerSearch', () => {
     expect(wrapper.find('.result-entry').attributes('aria-label')).toContain('Pick Up Disc at 2 seconds')
     expect(wrapper.find('.result-entry').findAll('span').map((entry) => entry.text().trim())).toEqual([
       'Player One',
+      'Pull',
+      'Player Two',
     ])
+    expect(wrapper.find('.result-entry').text()).not.toContain('Pick Up Disc')
 
     wrapper.unmount()
   })

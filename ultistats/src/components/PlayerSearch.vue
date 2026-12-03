@@ -81,7 +81,10 @@ const occurrences = computed(() => {
           event.kind === 'score' || event.kind === 'drop'
             ? records.slice(Math.max(0, index - 3), index)
             : event.kind === 'pick-up'
-              ? records.slice(Math.max(0, index - 1), index)
+              ? [
+                  ...records.slice(Math.max(0, index - 1), index),
+                  ...records.slice(index + 1, index + 3),
+                ]
               : [],
       },
     ]
@@ -127,7 +130,6 @@ function goToOccurrence(timestamp: number) {
             class="result-entry"
             :class="{
               'result-entry--preceding': isPrecedingEntrySearch,
-              'result-entry--single-preceding': searchKind === 'pick-up',
             }"
             :aria-label="`Go to ${getRecordName(occurrence.record)} at ${occurrence.record.ts} seconds`"
             @click="goToOccurrence(occurrence.record.ts)"
@@ -222,10 +224,6 @@ function goToOccurrence(timestamp: number) {
 
 .result-entry--preceding {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.result-entry--single-preceding {
-  grid-template-columns: minmax(0, 1fr);
 }
 
 .result-entry span {
